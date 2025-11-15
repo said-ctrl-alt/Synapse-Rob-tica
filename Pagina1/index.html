@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robótica — Biblioteca y Guía</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        :root{
+            --bg:#f7f9fb;
+            --card:#ffffff;
+            --muted:#64748b;
+            --accent:#0ea5e9;
+            --accent-2:#0369a1;
+            --glass:rgba(2,6,23,0.04);
+            --radius:12px;
+            --max:1100px;
+            --header-height:78px;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            font-family:Inter, 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            margin:0;
+            color:#0f1724;
+            background:var(--bg);
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+        
+        /* ---------- TOP PANEL (removed earlier top strip is omitted) ---------- */
+        
+        /* ---------- HERO (image background with parallax + fade) ---------- */
+        .hero{
+            position:relative;
+            height:100vh;
+            min-height:520px;
+            overflow:hidden;
+            display:flex;
+            align-items:flex-start;
+            justify-content:center;
+            color: #fff;
+        }
+        .hero-bg{
+            position:absolute;
+            inset:0;
+            will-change:transform,opacity;
+            z-index:0;
+        }
+        .hero-bg img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            display:block;
+            transform-origin:center;
+            filter:brightness(0.55);
+            will-change:transform,opacity;
+        }
+        .hero-overlay{
+            position:absolute;
+            inset:0;
+            background:linear-gradient(180deg, rgba(2,6,23,0.25) 0%, rgba(2,6,23,0.45) 55%, rgba(2,6,23,0.65) 100%);
+            z-index:1;
+            pointer-events:none;
+        }
+        
+        /* ---------- Header (over the hero) ---------- */
+        .topbar{
+            position:fixed;
+            top:0;
+            left:0;
+            right:0;
+            height:var(--header-height);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            z-index:60;
+            transition:background 300ms ease, color 300ms ease, box-shadow 300ms ease;
+            background:transparent;
+            box-shadow:none;
+        }
+        .topbar.scrolled{
+            background:var(--bg);
+            box-shadow:0 6px 20px rgba(2,6,23,0.06);
+        }
+        
+        .container{
+            max-width:var(--max);
+            width:100%;
+            padding:0 20px;
+            margin:0 auto;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:20px;
+        }
+        
+        .brand{
+            display:flex;
+            align-items:center;
+            gap:14px;
+            z-index:70;
+        }
+        .logo{
+            width:52px;
+            height:52px;
+            border-radius:10px;
+            background:linear-gradient(135deg,var(--accent),var(--accent-2));
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            font-weight:800;
+            font-size:18px;
+            flex-shrink:0;
+        }
+        .brand .titles{
+            line-height:1;
+        }
+        .brand .title{
+            font-weight:700;
+            font-size:16px;
+            color:var(--text-on-hero, #fff);
+            transition:color 250ms ease;
+        }
+        .brand .subtitle{
+            font-size:12px;
+            color:var(--muted);
+            transition:color 250ms ease;
+        }
+        
+        nav.panel-nav{
+            display:flex;
+            gap:28px;
+            align-items:center;
+            z-index:70;
+        }
+        nav.panel-nav a{
+            text-decoration:none;
+            font-weight:600;
+            color:var(--link-on-hero, rgba(255,255,255,0.95));
+            padding:6px 0;
+            position:relative;
+            transition:color 220ms ease;
+        }
+        nav.panel-nav a::after{
+            content:'';
+            position:absolute;
+            left:0;right:0;bottom:-6px;
+            height:3px;
+            border-radius:3px;
+            background:transparent;
+            transform-origin:center;
+            transition:background 220ms ease, transform 220ms ease;
+        }
+        nav.panel-nav a:hover::after{ background: rgba(255,255,255,0.14); }
+        
+        .panel-actions{
+            display:flex;
+            gap:12px;
+            align-items:center;
+            z-index:70;
+        }
+        .panel-btn{
+            background:transparent;
+            border:1px solid rgba(255,255,255,0.9);
+            color:rgba(255,255,255,0.95);
+            padding:8px 14px;
+            border-radius:10px;
+            font-weight:700;
+            cursor:pointer;
+            transition:all 220ms ease;
+        }
+        .panel-btn:hover{
+            transform:translateY(-3px);
+            box-shadow:0 8px 20px rgba(14,165,233,0.12);
+            background:rgba(255,255,255,0.06);
+        }
+        
+        /* Changes when scrolled (header becomes light) */
+        .topbar.scrolled .brand .title{ color: #07203a; }
+        .topbar.scrolled nav.panel-nav a{ color:var(--accent-2); }
+        .topbar.scrolled .panel-btn{
+            border:1px solid rgba(2,6,23,0.08);
+            color:var(--accent-2);
+            background:transparent;
+        }
+        .topbar.scrolled nav.panel-nav a:hover::after{ background:var(--accent-2); }
+        
+        /* ---------- HERO CONTENT (title + CTA) ---------- */
+        .hero-content{
+            position:relative;
+            z-index:2;
+            width:100%;
+            max-width:var(--max);
+            margin:48px auto 0;
+            padding:40px 20px;
+            display:flex;
+            gap:28px;
+            align-items:flex-start;
+        }
+        .hero-left{
+            flex:1;
+            color:#fff;
+        }
+        .eyebrow{ color: rgba(255,255,255,0.85); font-weight:700; font-size:13px; margin-bottom:8px }
+        .hero-left h1{
+            margin:0 0 12px 0;
+            font-size:42px;
+            line-height:1.02;
+            color: white;
+            text-shadow: 0 8px 30px rgba(2,6,23,0.6);
+            transition:transform 220ms ease;
+        }
+        .lead{
+            color: rgba(255,255,255,0.9);
+            max-width:640px;
+            margin-bottom:18px;
+        }
+        .actions{ display:flex; gap:12px; align-items:center; }
+        
+        .btn-primary{
+            background:linear-gradient(90deg,var(--accent),#3b82f6);
+            color:white;
+            padding:12px 18px;
+            border-radius:14px;
+            border:0;
+            font-weight:700;
+            cursor:pointer;
+            box-shadow:0 6px 20px rgba(14,165,233,0.18);
+            transition:transform .18s ease,box-shadow .18s ease;
+        }
+        .btn-secondary{
+            background:transparent;
+            border:1px solid rgba(255,255,255,0.16);
+            color:white;
+            padding:10px 16px;
+            border-radius:12px;
+            font-weight:700;
+            cursor:pointer;
+        }
+        
+        /* ---------- LAYOUT (content after hero) ---------- */
+        .layout{
+            display:grid;
+            grid-template-columns:1fr 320px;
+            gap:28px;
+            max-width:var(--max);
+            margin:0 auto;
+            padding:18px 20px 80px;
+            transform:translateY(-60px); /* pulls up to slightly overlap hero bottom */
+            z-index:10;
+            position:relative;
+        }
+        main{ background:transparent; }
+        aside{ position:sticky; top:calc(var(--header-height) + 12px); height:max-content; }
+        
+        section{ margin-bottom:26px; background:transparent; }
+        section h2{ font-size:20px; margin:0 0 12px 0; color:#07203a }
+        p{ color:var(--muted); margin:0 0 12px 0; line-height:1.6 }
+        ul{ color:var(--muted); margin:8px 0 12px 20px }
+        
+        .component-list-blocks{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px }
+        .component-block{ background:var(--card); padding:16px; border-radius:12px; border:1px solid rgba(2,6,23,0.04) }
+        .component-block h4{ margin:0 0 8px 0; color:#04263a }
+        
+        .resource-categories{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:14px }
+        .resource-block{ background:var(--card); padding:16px; border-radius:12px; border:1px solid rgba(2,6,23,0.04) }
+        .resource-block h3{ margin:0 0 8px 0 }
+        
+        .gallery{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:16px }
+        .media-card{ background:var(--card); border-radius:12px; overflow:hidden; border:1px solid rgba(2,6,23,0.04); transition:transform .22s ease, box-shadow .22s ease }
+        .media-card:hover{ transform:translateY(-6px); box-shadow:0 12px 34px rgba(2,6,23,0.08) }
+        .media-card img{ width:100%; height:220px; object-fit:cover; display:block }
+        
+        /* Click animation (flash + shrink) */
+        .click-anim{
+            animation: clickFlash 0.32s ease;
+        }
+        @keyframes clickFlash {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(0.94); filter: brightness(1.5); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        
+        /* Smooth scroll behavior */
+        html { scroll-behavior:smooth; }
+        
+        /* Responsive */
+        @media (max-width:980px){
+            .hero-left h1{ font-size:30px }
+            .hero{ min-height:620px }
+            .layout{ grid-template-columns:1fr; transform:translateY(0) }
+            .hero-content{ padding-top:120px }
+        }
+
+        /* ANATOMY GRID & CARDS (Consolidated and Cleaned) */
+        .anatomy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Adjusted width for layout consistency */
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .anatomy-card {
+            cursor: pointer;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+        .anatomy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .anatomy-img {
+            width: 100%;
+            height: 140px; /* Reduced height to match existing card style */
+            border-radius: 0; /* Keep image edges sharp within card */
+            overflow: hidden;
+            margin-bottom: 0;
+        }
+        .anatomy-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .anatomy-card h4 {
+            margin: 8px 0 4px 0;
+            color:#04263a;
+        }
+        .anatomy-card p {
+            margin: 0 12px 12px 12px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        
+        /* INTERNAL PANEL (Consolidated) */
+        .internal-panel {
+            display: none;
+            margin-top: 24px;
+            padding: 16px;
+            border-left: 3px solid #3498db;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .internal-panel h3 { margin-top: 0; }
+
+        /* CARD GALLERY (Aplicaciones) */
+        .card-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 12px;
+            justify-content: flex-start;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-gallery {
+                flex-direction: column;
+                align-items: center;
+            }
+            .anatomy-card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar scrolled" id="topbar">
+        <div class="container" role="navigation" aria-label="Navegación principal">
+            <div class="brand">
+                <div class="logo">R</div>
+                <div class="titles">
+                    <div class="title">Robótica — Centro de Aprendizaje</div>
+                    <div class="subtitle">Guía, recursos y multimedia</div>
+                </div>
+            </div>
+
+            <nav class="panel-nav" id="navLinks">
+                <a href="#tipos" class="pn">Tipos</a>
+                <a href="#aplicaciones" class="pn">Aplicaciones</a>
+                <a href="#biblioteca" class="pn">Biblioteca</a>
+                <a href="#recursos" class="pn">Recursos</a>
+            </nav>
+
+            <div class="panel-actions">
+                <button class="panel-btn" aria-label="Buscar">🔍</button>
+                <button class="panel-btn">ES ▾</button>
+                <button class="panel-btn" id="whereBtn">Dónde estamos ▾</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-bg" id="heroBg">
+            <img src="imagenes/img_fondo.png" alt="Hero robot imagen" style="transform: translate3d(0px, 80px, 0px) scale(0.97); opacity: 0;">
+        </div>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="eyebrow">Explora · Aprende · Conecta</div>
+                <h1 id="mainTitle">La Nueva Era de los Autómatas Pensantes</h1>
+                <p class="lead">Una guía práctica y curada para entender cómo la robótica transforma industrias y la vida cotidiana. Incluye biblioteca multimedia, recursos y proyectos para comenzar.</p>
+
+                <div class="actions">
+                    <button class="btn-primary" id="gotoBiblioteca">Ir a la Biblioteca</button>
+                    <a class="btn-secondary" href="#tipos">Ver Tipos y Componentes</a>
+                </div>
+            </div>
+
+            <aside style="width:360px; margin-left:auto; z-index:2;">
+                <div style="background:rgba(255,255,255,0.06); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.06); color:white">
+                    <h4 style="margin:0 0 8px 0">Resumen rápido</h4>
+                    <p style="margin:0;color:rgba(255,255,255,0.9)">Robots industriales, de servicio y móviles — sensores, actuadores y controladores — recursos para aprender y participar en proyectos reales.</p>
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+                        <span style="background:rgba(255,255,255,0.08); padding:6px 10px; border-radius:999px; color:white; font-weight:700; font-size:13px">ROS</span>
+                        <span style="background:rgba(255,255,255,0.06); padding:6px 10px; border-radius:999px; color:white; font-weight:700; font-size:13px">Simulación</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <div class="layout" id="mainLayout">
+        <main>
+
+            <section id="tipos">
+                <h2>1. Tipos y Componentes Clave</h2>
+
+                <article>
+                    <h3>1.1. Clasificación: De la Fábrica al Hogar</h3>
+                    <p>Los robots se clasifican principalmente según su función, entorno operativo y el grado de precisión que requieren. Conocer la clasificación es fundamental para entender el ecosistema de la robótica:</p>
+
+                    <ul>
+                        <li><strong>Robots Industriales:</strong> Diseñados para entornos de fábrica fijos. Se centran en la precisión, la velocidad y la repetibilidad. Ejemplos incluyen los robots <strong>SCARA</strong> o los <strong>manipuladores</strong> de seis ejes.</li>
+                        <li><strong>Robots de Servicio:</strong> Diseñados para interactuar con humanos en entornos semi-estructurados. Incluye robots de asistencia médica, humanoides y drones de reparto.</li>
+                        <li><strong>Robots Móviles y de Exploración:</strong> Sistemas diseñados para desplazarse de forma autónoma. Desde rovers espaciales hasta vehículos guiados (AGV) en logística.</li>
+                    </ul>
+
+                    <div style="margin-top:12px;">
+                        <div class="media-card" style="border-radius:12px; overflow:hidden;">
+                            <img src="imagenes/img_ciudad.png" alt="Ciudad futurista y robot" style="height:320px; width:100%; object-fit:cover;">
+                            <figcaption style="padding:10px 12px;color:var(--muted);font-size:13px">Los robots varían en forma y función, desde brazos industriales hasta asistentes humanoides.</figcaption>
+                        </div>
+                    </div>
+                </article>
+
+                <article style="margin-top:18px">
+                    <h3>1.2. La Anatomía Esencial: Hardware y Software</h3>
+                    <p>Todo robot requiere la interacción de tres componentes esenciales:</p>
+
+                    <div class="anatomy-grid">
+                        
+                        <div class="anatomy-card" onclick="openInternalPanel('panel-actuadores')">
+                            <div class="anatomy-img">
+                                <img src="imagenes/img_act.png" alt="Actuadores del robot">
+                            </div>
+                            <h4>Actuadores (Los Músculos)</h4>
+                            <p>Sistemas que convierten energía en movimiento físico.</p>
+                        </div>
+
+                        <div class="anatomy-card" onclick="openInternalPanel('panel-sensores')">
+                            <div class="anatomy-img">
+                                <img src="imagenes/img_sen.png" alt="Sensores del robot">
+                            </div>
+                            <h4>Sensores (Los Sentidos)</h4>
+                            <p>El sistema nervioso del robot: visión, distancia y tacto.</p>
+                        </div>
+
+                        <div class="anatomy-card" onclick="openInternalPanel('panel-controladores')">
+                            <div class="anatomy-img">
+                                <img src="imagenes/img_sft.png" alt="Controladores del robot">
+                            </div>
+                            <h4>Controladores y Software (El Cerebro)</h4>
+                            <p>El procesador donde vive la lógica y ROS.</p>
+                        </div>
+                        
+                        <div class="anatomy-card" onclick="openInternalPanel('panel-energia')">
+                            <div class="anatomy-img">
+                                <img src="imagenes/img_enr.png" alt="Sistemas de Energía">
+                            </div>
+                            <h4>Sistemas de Energía</h4>
+                            <p>La fuente que da vida al robot: baterías, celdas y gestión energética.</p>
+                        </div>
+                    </div>
+
+                    <div class="internal-panel" id="panel-actuadores">
+                        <h3>Actuadores (Los Músculos)</h3>
+                        <p>Los actuadores permiten que un robot se mueva usando motores eléctricos, hidráulicos o neumáticos. Son responsables de la precisión y fuerza con la que ejecuta tareas.</p>
+                    </div>
+
+                    <div class="internal-panel" id="panel-sensores">
+                        <h3>Sensores (Los Sentidos)</h3>
+                        <p>Incluyen cámaras, LIDAR, sensores táctiles y mucho más. Son esenciales para percibir el entorno y permitir decisiones autónomas.</p>
+                    </div>
+
+                    <div class="internal-panel" id="panel-controladores">
+                        <h3>Controladores y Software (El Cerebro)</h3>
+                        <p>Aquí ocurre la lógica del robot. Se procesan datos, se ejecutan algoritmos y se comunican con ROS para coordinar acciones.</p>
+                    </div>
+
+                    <div class="internal-panel" id="panel-energia">
+                        <h3>Sistemas de Energía</h3>
+                        <p>La energía es fundamental para cualquier robot. Incluye baterías de litio, celdas de combustible, supercapacitores y sistemas avanzados de gestión de energía (BMS) que regulan la autonomía y eficiencia del sistema robótico.</p>
+                    </div>
+                </article>
+            </section>
+
+            <section id="aplicaciones">
+                <h2>2. Aplicaciones Prácticas y el Impacto Actual</h2>
+                <p>En medicina, logística y manufactura, la robótica permite mayor precisión, reducción de riesgos y nuevas capacidades. Ejemplos: robots quirúrgicos, cobots en líneas de montaje y drones para inventario.</p>
+
+                <div class="card-gallery">
+                    <div class="anatomy-card" onclick="scrollToPanel('panel-industria')">
+                        <div class="anatomy-img">
+                            <img src="imagenes/img_brazo.png" alt="Brazo robótico">
+                        </div>
+                        <h4>Industria 4.0</h4>
+                        <p>Automatización avanzada con datos en tiempo real, mantenimiento predictivo y producción flexible.</p>
+                    </div>
+
+                    <div class="anatomy-card" onclick="scrollToPanel('panel-salud')">
+                        <div class="anatomy-img">
+                            <img src="imagenes/img_dc.png" alt="Robots quirúrgicos">
+                        </div>
+                        <h4>Robótica en Salud</h4>
+                        <p>Robots quirúrgicos y asistentes médicos que mejoran la precisión y reducen riesgos en procedimientos.</p>
+                    </div>
+
+                    <div class="anatomy-card" onclick="scrollToPanel('panel-logistica')">
+                        <div class="anatomy-img">
+                            <img src="imagenes/img_dr.png" alt="Drones de logística">
+                        </div>
+                        <h4>Logística y Transporte</h4>
+                        <p>Drones y robots autónomos optimizan inventarios, transporte interno y distribución eficiente.</p>
+                    </div>
+
+                    <div class="anatomy-card" onclick="scrollToPanel('panel-manufactura')">
+                        <div class="anatomy-img">
+                            <img src="imagenes/img_mn.png" alt="Cobots en manufactura">
+                        </div>
+                        <h4>Manufactura Inteligente</h4>
+                        <p>Cobots y sistemas automáticos colaborativos aumentan la producción sin comprometer la seguridad.</p>
+                    </div>
+                </div>
+
+                <div class="internal-panel" id="panel-industria">
+                    <h3>Industria 4.0</h3>
+                    <p>La Industria 4.0 integra robots inteligentes, sensores IoT y análisis de datos para optimizar procesos de manufactura, logística y mantenimiento predictivo, aumentando eficiencia y reduciendo errores humanos.</p>
+                </div>
+
+                <div class="internal-panel" id="panel-salud">
+                    <h3>Robótica en Salud</h3>
+                    <p>Los robots quirúrgicos permiten procedimientos mínimamente invasivos, mientras que los asistentes médicos automatizan tareas repetitivas, mejorando la atención y reduciendo riesgos.</p>
+                </div>
+
+                <div class="internal-panel" id="panel-logistica">
+                    <h3>Logística y Transporte</h3>
+                    <p>Los drones y robots autónomos gestionan inventarios, optimizan rutas de entrega y reducen costos operativos, mejorando la eficiencia de la cadena de suministro.</p>
+                </div>
+
+                <div class="internal-panel" id="panel-manufactura">
+                    <h3>Manufactura Inteligente</h3>
+                    <p>Cobots colaborativos trabajan junto a humanos en la línea de producción, aumentando productividad y manteniendo altos estándares de seguridad y calidad.</p>
+                </div>
+            </section>
+            
+            <section id="biblioteca">
+    <h2>3. Biblioteca Multimedia</h2>
+    <p>Galería curada de imágenes y videos descargables para inspiración y uso en proyectos educativos. ¡Haz clic en cualquier tarjeta para ver el detalle y la opción de descarga!</p>
+
+    <div class="gallery" id="mediaGallery" style="margin-top:10px; display:flex; gap:12px; flex-wrap:wrap;">
+        
+        <div class="media-card" data-src="imagenes/img_rbct.png" data-title="Ciudad y androide" data-desc="Escena futurista con androide y arquitectura avanzada." data-type="image">
+            <img src="imagenes/img_rbct.png" alt="Ciudad y androide" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Ciudad y androide</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+
+        <div class="media-card" data-src="imagenes/img_brazo.png" data-title="Laboratorio y brazo robótico" data-desc="Brazo de precisión en un laboratorio de fabricación avanzada." data-type="image">
+            <img src="imagenes/img_brazo.png" alt="Brazo robótico" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Brazo robótico</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+
+        <div class="media-card" data-src="imagenes/img_soft.png" data-title="Robótica Blanda" data-desc="Diseños orgánicos y flexibles inspirados en la naturaleza." data-type="image">
+            <img src="imagenes/img_soft.png" alt="Robótica Blanda" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Robótica Blanda</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+        
+        <div class="media-card" data-src="https://www.youtube.com/embed/1CGQXOqQuA4" data-title="Fundamentos de ROS" data-desc="Conceptos principales del Robot Operating System." data-type="video">
+            <img src="https://img.youtube.com/vi/1CGQXOqQuA4/default.jpg" alt="Miniatura de video: Fundamentos de ROS" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px; border: 2px solid #c00;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Fundamentos de ROS</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+        
+        <div class="media-card" data-src="https://www.youtube.com/embed/VEM_8jLVYOc" data-title="Robótica Colaborativa" data-desc="Píldora tecnológica sobre los COBOTS y sus aplicaciones." data-type="video">
+            <img src="https://img.youtube.com/vi/VEM_8jLVYOc/default.jpg" alt="Miniatura de video: Robótica Colaborativa" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px; border: 2px solid #c00;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Robótica Colaborativa</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+
+        <div class="media-card" data-src="https://www.youtube.com/embed/_moWRCpmTIk" data-title="Logística Automatizada" data-desc="Qué es y cómo funciona un Vehículo de Guiado Automático (AGV)." data-type="video">
+            <img src="https://img.youtube.com/vi/_moWRCpmTIk/default.jpg" alt="Miniatura de video: Logística Automatizada" style="width:150px; height:100px; object-fit:cover; cursor:pointer; border-radius:8px; border: 2px solid #c00;">
+            <div style="padding:6px; text-align:center;">
+                <h4 style="margin:4px 0 2px 0; font-size:14px;">Logística Automatizada</h4>
+            </div>
+            <div class="inlineModal" style="display:none;"></div>
+        </div>
+
+    </div>
+</section>
+
+        </main>
+
+        <aside>
+            <div style="background:var(--card); padding:16px; border-radius:12px; border:1px solid rgba(2,6,23,0.04);">
+                <h4 style="margin:0 0 8px 0">Cómo usar la biblioteca</h4>
+                <p style="margin:0;color:var(--muted)">Puedes descargar las imágenes y usarlas en presentaciones o prototipos. Respecta licencias si compartes públicamente.</p>
+                <div style="height:12px"></div>
+                <button class="btn-primary" id="downloadAll">Descargar todo (simulado)</button>
+            </div>
+
+            <div style="height:14px"></div>
+
+            <div style="background:var(--card); padding:16px; border-radius:12px; border:1px solid rgba(2,6,23,0.04);">
+                <h4 style="margin:0 0 8px 0">Contacta a la comunidad</h4>
+                <p style="margin:0;color:var(--muted)">Foros, meetups y repositorios para colaborar en proyectos reales.</p>
+                <div style="height:10px"></div>
+                <a class="btn-secondary" href="#" style="display:inline-block">Unirse al foro</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer style="padding:30px 20px; text-align:center; color:var(--muted);">
+        Creado con ❤️ — Página educativa sobre Robótica.
+    </footer>
+
+    <script>
+        // Función general para abrir los paneles internos (Anatomía)
+        function openInternalPanel(panelId) {
+            const panels = document.querySelectorAll('.internal-panel');
+            panels.forEach(panel => panel.style.display = 'none');
+            const selectedPanel = document.getElementById(panelId);
+            if(selectedPanel) selectedPanel.style.display = 'block';
+        }
+
+        // Función general para hacer scroll y abrir el panel interno (Aplicaciones)
+        function scrollToPanel(panelId) {
+            const panels = document.querySelectorAll('.internal-panel');
+            panels.forEach(panel => panel.style.display = 'none'); // Oculta todos
+            const selectedPanel = document.getElementById(panelId);
+            if (selectedPanel) {
+                selectedPanel.style.display = 'block'; // Muestra el panel
+                
+                // Espera un momento para que se renderice antes de hacer scroll
+                setTimeout(() => {
+                    selectedPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 50);
+            }
+        }
+
+        (function(){
+            const hero = document.getElementById('hero');
+            const heroBg = document.querySelector('#heroBg img');
+            const topbar = document.getElementById('topbar');
+            const gotoBiblioteca = document.getElementById('gotoBiblioteca');
+            const clickables = document.querySelectorAll('.btn-primary, .btn-secondary, .panel-btn, nav.panel-nav a, .media-card');
+            const galleryCards = document.querySelectorAll('#mediaGallery .media-card');
+
+            // --- HERO SCROLL / PARALLAX ---
+            let ticking = false;
+            function onScroll(){
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        updateHero();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            }
+
+            function updateHero(){
+                const scrollY = window.scrollY || window.pageYOffset;
+                const heroHeight = hero.offsetHeight;
+
+                // Parallax & Fade
+                const maxParallax = 80;
+                let pct = Math.min(Math.max(scrollY / heroHeight, 0), 1);
+                let translateY = pct * maxParallax;
+                heroBg.style.transform = `translate3d(0, ${translateY}px, 0) scale(${1 - pct * 0.03})`;
+                let opacity = Math.max(1 - pct * 1.2, 0);
+                heroBg.style.opacity = opacity;
+
+                // Header style change
+                const threshold = heroHeight - 120;
+                if (scrollY > threshold) {
+                    topbar.classList.add('scrolled');
+                } else {
+                    topbar.classList.remove('scrolled');
+                }
+            }
+
+            // Initial setup and events
+            updateHero();
+            window.addEventListener('scroll', onScroll, {passive:true});
+            window.addEventListener('resize', updateHero);
+
+            // --- NAVIGATION & ACTIONS ---
+            gotoBiblioteca.addEventListener('click', function(e){
+                e.preventDefault();
+                document.getElementById('biblioteca').scrollIntoView({behavior:'smooth'});
+            });
+
+            // Click animations on interactive elements
+            clickables.forEach(el => {
+                el.addEventListener('click', (ev) => {
+                    el.classList.add('click-anim');
+                    setTimeout(() => el.classList.remove('click-anim'), 340);
+                });
+            });
+
+            // Offset anchor navigation to account for fixed header
+            function offsetAnchor() {
+                if(location.hash.length !== 0) {
+                    window.scrollTo(window.scrollX, window.scrollY - (parseInt(getComputedStyle(topbar).height) + 8));
+                }
+            }
+            window.addEventListener("hashchange", offsetAnchor);
+            window.setTimeout(offsetAnchor, 1);
+
+            // Simulated download
+            document.getElementById('downloadAll').addEventListener('click', () => {
+                alert('Función de descarga simulada — implementa en servidor para producir un ZIP con las imágenes.');
+            });
+
+            // --- GALLERY MODAL LOGIC ---
+            galleryCards.forEach(card => {
+                const img = card.querySelector('img');
+                const modal = card.querySelector('.inlineModal');
+                const closeBtn = modal.querySelector('.closeInline');
+                const modalImg = modal.querySelector('.modalImg');
+                const modalTitle = modal.querySelector('.modalTitle');
+                const modalDesc = modal.querySelector('.modalDesc');
+                const downloadBtn = modal.querySelector('.downloadBtn');
+
+                img.addEventListener('click', () => {
+                    // Oculta otros modales
+                    document.querySelectorAll('.inlineModal').forEach(m => m.style.display = 'none');
+                    
+                    // Rellena y muestra el modal
+                    modalImg.src = card.dataset.src;
+                    modalTitle.textContent = card.dataset.title;
+                    modalDesc.textContent = card.dataset.desc;
+                    downloadBtn.href = card.dataset.src;
+                    modal.style.display = 'block';
+
+                    // Hace scroll al modal
+                    setTimeout(() => {
+                        modal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 50);
+                });
+
+                closeBtn.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+            });
+
+        })();
+        const galleryCards = document.querySelectorAll('#mediaGallery .media-card');
+
+galleryCards.forEach(card => {
+    const modalContainer = card.querySelector('.inlineModal');
+    const dataType = card.dataset.type;
+    
+    // Función para construir y mostrar el modal
+    const showModal = () => {
+        // Oculta otros modales
+        document.querySelectorAll('.inlineModal').forEach(m => m.style.display = 'none');
+        
+        // Construye el contenido del modal (adaptado para imagen o video)
+        let mediaContent = '';
+        if (dataType === 'video') {
+            // Si es video, usa un iframe de YouTube
+            // El 'data-src' debe ser la URL de 'embed' de YouTube
+            mediaContent = `<iframe width="100%" height="200" src="${card.dataset.src}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius:6px; margin-bottom:6px;"></iframe>`;
+        } else {
+            // Si es imagen, usa la etiqueta img
+            mediaContent = `<img class="modalImg" src="${card.dataset.src}" style="width:100%; border-radius:6px; margin-bottom:6px;">`;
+        }
+
+        // Construye el modal completo
+        const modalHTML = `
+            <div style="margin-top:6px; padding:8px; border:1px solid #ccc; border-radius:8px; background:#f9f9f9; text-align:center;">
+                <button class="closeInline" style="float:right; cursor:pointer; border:none; background:none; font-size:16px;">×</button>
+                ${mediaContent}
+                <h4 class="modalTitle" style="margin:4px 0; font-size:14px;">${card.dataset.title}</h4>
+                <p class="modalDesc" style="margin:2px 0; font-size:12px; color:#555;">${card.dataset.desc}</p>
+                <a class="downloadBtn" href="${card.dataset.src}" download style="display:inline-block;margin-top:6px;padding:4px 8px;background:#3498db;color:white;border-radius:4px;text-decoration:none;font-size:12px;">Descargar</a>
+            </div>
+        `;
+        
+        modalContainer.innerHTML = modalHTML;
+        modalContainer.style.display = 'block';
+
+        // Agrega el evento para cerrar el modal
+        modalContainer.querySelector('.closeInline').addEventListener('click', (e) => {
+            e.stopPropagation(); // Evita que el click se propague a la tarjeta padre
+            modalContainer.style.display = 'none';
+            modalContainer.innerHTML = ''; // Limpiar el iframe para detener el video
+        });
+        
+        // Lógica para el botón de Descarga/Ver en YouTube
+        const downloadButton = modalContainer.querySelector('.downloadBtn');
+        if (dataType === 'video') {
+            // Convierte la URL de embed a URL de YouTube para ver
+            const youtubeWatchUrl = card.dataset.src.replace('/embed/', '/watch?v=');
+            downloadButton.href = youtubeWatchUrl;
+            downloadButton.removeAttribute('download');
+            downloadButton.textContent = 'Ver en YouTube';
+        } else {
+            // Para imágenes, usa la URL de la imagen y activa la descarga
+            downloadButton.href = card.dataset.src;
+            downloadButton.setAttribute('download', '');
+            downloadButton.textContent = 'Descargar';
+        }
+
+        // Hace scroll al modal
+        setTimeout(() => {
+            modalContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+    };
+    
+    // Agrega el evento de clic al contenedor principal
+    card.addEventListener('click', showModal);
+});
+    </script>
+</body>
+</html>
